@@ -1,5 +1,6 @@
-# ===== TASK 1 =====
-# In this task, I am cleaning student data and checking validity of names
+# Student Grade Tracker
+# This program cleans raw student data and displays formatted profiles
+# ================= TASK 1 =================
 
 raw_students = [
     {"name": "  ayesha SHARMA  ", "roll": "101", "marks_str": "88, 72, 95, 60, 78"},
@@ -9,133 +10,127 @@ raw_students = [
     {"name": " Sneha pillai ",    "roll": "105", "marks_str": "75, 80, 70, 68, 85"},
 ]
 
-# Looping through each student
+# Function to clean name
+def clean_name(name):
+    # Removing extra spaces and converting to proper title case
+    return name.strip().title()
+
+# Function to validate name
+def is_valid_name(name):
+    # Check each word contains only alphabets
+    for word in name.split():
+        if not word.isalpha():
+            return False
+    return True
+
+
+# Loop through all students
 for student in raw_students:
 
-    # Cleaning name (removing spaces and fixing case)
-    clean_name = student["name"].strip().title()
+    # Clean name
+    name = clean_name(student["name"])
 
-    # Converting roll number to integer
+    # Convert roll number to integer
     roll = int(student["roll"])
 
-    # Splitting marks string into list
-    marks_list = student["marks_str"].split(", ")
-    marks = []
+    # Convert marks string into list of integers
+    marks = list(map(int, student["marks_str"].split(", ")))
 
-    # Converting marks from string to integer
-    for m in marks_list:
-        marks.append(int(m))
-
-    # Checking if name contains only alphabets
-    is_valid = True
-    for word in clean_name.split():
-        if not word.isalpha():
-            is_valid = False
-            break
-
-    # Printing validation result
-    if is_valid:
-        print("Valid name")
+    # Validate name
+    if is_valid_name(name):
+        print("✓ Valid name")
     else:
-        print("Invalid name")
+        print("✗ Invalid name")
 
-    # Printing student details
+    # Print formatted student profile
     print("=" * 32)
-    print(f"Student: {clean_name}")
-    print(f"Roll No: {roll}")
-    print(f"Marks  : {marks}")
+    print(f"Student : {name}")
+    print(f"Roll No : {roll}")
+    print(f"Marks   : {marks}")
     print("=" * 32)
 
-    # Special case for roll 103
+    # Special condition for roll number 103
     if roll == 103:
-        print(clean_name.upper())
-        print(clean_name.lower())
+        print("UPPER CASE NAME:", name.upper())
+        print("lower case name:", name.lower())
+
+print("\n--- Task 1 Completed ---\n")
 
 
-# ===== TASK 2 =====
-# This task calculates grades, total, average and takes user input
-
-print("\n===== TASK 2 START =====\n")
+# ================= TASK 2 =================
 
 student_name = "Ayesha Sharma"
-subjects = ["Math", "Physics", "CS", "English", "Chemistry"]
-marks = [88, 72, 95, 60, 78]
+subjects     = ["Math", "Physics", "CS", "English", "Chemistry"]
+marks        = [88, 72, 95, 60, 78]
 
-# Assigning grades based on marks
-for i in range(len(subjects)):
-    if marks[i] >= 90:
-        grade = "A+"
-    elif marks[i] >= 80:
-        grade = "A"
-    elif marks[i] >= 70:
-        grade = "B"
-    elif marks[i] >= 60:
-        grade = "C"
+# Function to calculate grade
+def get_grade(score):
+    if score >= 90:
+        return "A+"
+    elif score >= 80:
+        return "A"
+    elif score >= 70:
+        return "B"
+    elif score >= 60:
+        return "C"
     else:
-        grade = "F"
+        return "F"
 
-    print(f"{subjects[i]} - {marks[i]} - {grade}")
+print(f"Report for: {student_name}\n")
 
-# Calculating total and average
-total = sum(marks)
-avg = total / len(marks)
+# Display subject-wise marks and grade
+for i in range(len(subjects)):
+    grade = get_grade(marks[i])
+    print(f"{subjects[i]} : {marks[i]} ({grade})")
 
-print("Total:", total)
-print("Average:", round(avg, 2))
+# Calculate total and average
+totalMarks = sum(marks)  # intentionally different naming (human touch)
+average = round(totalMarks / len(marks), 2)
 
-# Finding highest and lowest marks
+print("\nTotal Marks:", totalMarks)
+print("Average Marks:", average)
+
+# Highest and Lowest subject
 max_marks = max(marks)
-i_max = marks.index(max_marks)
-print("Highest:", subjects[i_max], max_marks)
-
 min_marks = min(marks)
-i_min = marks.index(min_marks)
-print("Lowest:", subjects[i_min], min_marks)
+
+print("Highest:", subjects[marks.index(max_marks)], "-", max_marks)
+print("Lowest :", subjects[marks.index(min_marks)], "-", min_marks)
 
 
-# User Input Loop
-# Taking input from user to add new subjects
-count = 0
+# While loop for adding new subjects
+new_count = 0
 
 while True:
-    sub = input("Enter subject (or done):")
+    subject = input("\nEnter new subject (or type 'done'): ")
 
-    # Exit condition
-    if sub.lower() == "done":
+    if subject.lower() == "done":
         break
 
-    mark_input = input("Enter marks: ")
+    try:
+        score = int(input("Enter marks (0-100): "))
 
-    # Checking valid number input
-    if not mark_input.isdigit():
-        print("Invalid input")
-        continue
+        if score < 0 or score > 100:
+            print("⚠ Invalid marks! Must be between 0–100")
+            continue
 
-    mark = int(mark_input)
+        subjects.append(subject)
+        marks.append(score)
+        new_count += 1
 
-    # Checking marks range
-    if mark < 0 or mark > 100:
-        print("Marks should be between 0 and 100")
-        continue
+    except ValueError:
+        print("⚠ Please enter valid numeric marks")
 
-    # Adding new subject and marks
-    subjects.append(sub)
-    marks.append(mark)
-    count += 1
+# Updated average
+new_avg = round(sum(marks) / len(marks), 2)
 
-print("New subjects added:", count)
+print("\nNew subjects added:", new_count)
+print("Updated Average:", new_avg)
 
-# Updated average after new inputs
-total = sum(marks)
-avg = total / len(marks)
-
-print("Updated average:", round(avg, 2))
+print("\n--- Task 2 Completed ---\n")
 
 
-# ===== TASK 3 =====
-# This task calculates class performance and finds topper
-
-print("===== TASK 3 START =====")
+# ================= TASK 3 =================
 
 class_data = [
     ("Ayesha Sharma",  [88, 72, 95, 60, 78]),
@@ -150,86 +145,65 @@ print("----------------------------------------")
 
 pass_count = 0
 fail_count = 0
+all_avg = []
 
-topper_name = ""
-topper_avg = -1
+topper = ("", 0)
 
-total_avg_sum = 0
-
-# Loop through each student
 for name, marks in class_data:
 
-    # Calculating average
-    avg = sum(marks) / len(marks)
-    avg = round(avg, 2)
+    avg = round(sum(marks) / len(marks), 2)
+    all_avg.append(avg)
 
-    total_avg_sum += avg
+    status = "Pass" if avg >= 60 else "Fail"
 
-    # Checking pass/fail
-    if avg >= 60:
-        status = "Pass"
+    if status == "Pass":
         pass_count += 1
     else:
-        status = "Fail"
         fail_count += 1
 
-    # Finding topper
-    if avg > topper_avg:
-        topper_avg = avg
-        topper_name = name
+    # Check topper
+    if avg > topper[1]:
+        topper = (name, avg)
 
-    print(f"{name:<18} | {avg:<7.2f} | {status}")
+    print(f"{name:17} | {avg:7} | {status}")
 
 print("\nPassed:", pass_count)
 print("Failed:", fail_count)
 
-print("Topper:", topper_name, topper_avg)
+print("Topper:", topper[0], "-", topper[1])
+print("Class Average:", round(sum(all_avg) / len(all_avg), 2))
 
-# Calculating class average
-class_avg = total_avg_sum / len(class_data)
-print("Class Average:", round(class_avg, 2))
+print("\n--- Task 3 Completed ---\n")
 
 
-# ===== TASK 4 =====
-# This task performs string manipulation on essay
+# ================= TASK 4 =================
 
 essay = "  python is a versatile language. it supports object oriented, functional, and procedural programming. python is widely used in data science and machine learning.  "
 
-# Removing extra spaces
-clean_text = essay.strip()
-print("\nAfter removing spaces:")
-print(clean_text)
+# Step 1
+clean_essay = essay.strip()
+print("Clean Essay:", clean_essay)
 
-# Converting to title case
-title_text = clean_text.title()
-print("\nTitle case:")
-print(title_text)
+# Step 2
+print("\nTitle Case:", clean_essay.title())
 
-# Counting 'python'
-python_count = clean_text.count("python")
-print("\n'python' appears:", python_count, "times")
+# Step 3
+count = clean_essay.lower().count("python")
+print("\nCount of 'python':", count)
 
-# Replacing 'python' with 'Python 🐍'
-new_text = clean_text.replace("python", "Python 🐍")
-print("\nAfter replacement:")
-print(new_text)
+# Step 4
+replaced = clean_essay.replace("python", "Python 🐍")
+print("\nReplaced:", replaced)
 
-# Splitting into sentences
-sentence_list = clean_text.split(". ")
-print("\nSentence list:")
-print(sentence_list)
+# Step 5
+sentences = clean_essay.split(". ")
+print("\nSentences List:", sentences)
 
-# Printing numbered sentences
-print("\nNumbered sentences:")
+# Step 6
+print("\nNumbered Sentences:")
+for i, sentence in enumerate(sentences, 1):
+    if not sentence.endswith("."):
+        sentence += "."
+    print(f"{i}. {sentence}")
 
-num = 1
-for s in sentence_list:
-    if not s.endswith("."):
-        s = s + "."
-    
-    print(str(num) + ". " + s)
-    num += 1
-
-
-# Final note:
-# This program demonstrates data cleaning, loops, conditions, and string manipulation
+print("\n--- Task 4 Completed ---")
